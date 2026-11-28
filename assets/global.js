@@ -991,6 +991,19 @@
   });
 
   /* ----------------------------------------------------------------------
+   * In-view videos (homepage product videos) — muted loops that only play,
+   * and so only download, while at least half on screen
+   * -------------------------------------------------------------------- */
+  (function inviewVideos() {
+    const vids = $$('[data-inview-video]');
+    if (!vids.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) playSafe(en.target); else en.target.pause(); });
+    }, { threshold: 0.5 });
+    vids.forEach((v) => io.observe(v));
+  })();
+
+  /* ----------------------------------------------------------------------
    * Global Escape closes any open overlay
    * -------------------------------------------------------------------- */
   document.addEventListener('keydown', (e) => {

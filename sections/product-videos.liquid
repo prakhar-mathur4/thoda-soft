@@ -1,0 +1,106 @@
+{%- comment -%}
+  Product videos — a swipeable row of portrait clips, one per product that has
+  a "Floating video" metafield (custom.product_video). Clips play muted while
+  on screen (global.js, `data-inview-video`) and each card links to its product.
+  Nothing to set per video here: fill the metafield on a product and it appears.
+  With no videos the section renders nothing on the storefront.
+{%- endcomment -%}
+{%- liquid
+  assign limit = section.settings.videos_count | default: 8
+  assign source = collections[section.settings.collection]
+  if source == blank
+    assign source = collections.all
+  endif
+  assign shown = 0
+-%}
+
+{%- capture slides -%}
+  {%- for product in source.products -%}
+    {%- assign video = product.metafields.custom.product_video.value -%}
+    {%- if video == blank or video.media_type != 'video' -%}{%- continue -%}{%- endif -%}
+    {%- capture clip -%}
+      {%- render 'video-loop', video: video, attr: 'data-inview-video', class: 'absolute inset-0 h-full w-full object-cover', poster_width: 480 -%}
+    {%- endcapture -%}
+    {%- if clip == blank -%}{%- continue -%}{%- endif -%}
+    <div class="w-[46%] shrink-0 snap-start sm:w-[30%] md:w-[23%] lg:w-[18.5%]">
+      <a href="{{ product.url }}" class="relative block aspect-[9/16] overflow-hidden rounded-3xl bg-blush transition active:scale-[0.98]">
+        {{ clip }}
+        <span class="absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-12 text-white">
+          <span class="block truncate font-serif text-sm sm:text-base">{{ product.title }}</span>
+          <span class="mt-0.5 block text-xs">{{ product.price | money }}</span>
+        </span>
+      </a>
+    </div>
+    {%- assign shown = shown | plus: 1 -%}
+    {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if shown > 0 or request.design_mode -%}
+  <section id="{{ section.settings.anchor | default: 'videos' }}" class="scroll-mt-24 bg-cream">
+    <div class="container-editorial pb-16 pt-4 sm:pb-24 sm:pt-6">
+      <div class="mx-auto mb-10 max-w-xl text-center" data-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="mb-3 text-xs uppercase tracking-[0.25em] text-charcoal-muted">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="font-serif text-3xl sm:text-4xl">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtext != blank -%}
+          <p class="mt-3 text-pretty text-sm text-charcoal-muted sm:text-base">{{ section.settings.subtext | newline_to_br }}</p>
+        {%- endif -%}
+      </div>
+
+      <div data-reveal>
+        <div data-carousel>
+          <div
+            data-carousel-track
+            class="-mr-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 pr-5 [-ms-overflow-style:none] [scrollbar-width:none] sm:mr-0 sm:gap-5 sm:pr-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {%- if shown > 0 -%}
+              {{ slides }}
+            {%- else -%}
+              {%- comment -%} Editor-only placeholder so the section is visible while empty {%- endcomment -%}
+              {%- for i in (1..4) -%}
+                <div class="w-[46%] shrink-0 snap-start sm:w-[30%] md:w-[23%] lg:w-[18.5%]">
+                  <div class="aspect-[9/16] w-full rounded-3xl bg-blush"></div>
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+
+          <div class="mt-6 flex items-center justify-center gap-5">
+            <button type="button" data-carousel-prev aria-label="Previous videos" class="hidden h-10 w-10 items-center justify-center rounded-full border border-charcoal/20 text-charcoal transition hover:border-charcoal sm:inline-flex">
+              {%- render 'icon', name: 'arrow-right', class: 'h-4 w-4 rotate-180' -%}
+            </button>
+            <div data-carousel-dots class="flex justify-center gap-2"></div>
+            <button type="button" data-carousel-next aria-label="Next videos" class="hidden h-10 w-10 items-center justify-center rounded-full border border-charcoal/20 text-charcoal transition hover:border-charcoal sm:inline-flex">
+              {%- render 'icon', name: 'arrow-right', class: 'h-4 w-4' -%}
+            </button>
+          </div>
+        </div>
+
+        {%- if shown == 0 -%}
+          <p class="mt-6 text-center text-xs text-charcoal-muted">No product videos yet. Add a video to a product&rsquo;s <strong>Floating video</strong> metafield and it will appear here. This section stays hidden on the storefront until then.</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product videos",
+  "settings": [
+    { "type": "paragraph", "content": "Shows every product that has a “Floating video” metafield (custom.product_video). Add or remove the video on the product to add or remove it here. Hidden on the storefront while no product has a video." },
+    { "type": "range", "id": "videos_count", "min": 2, "max": 12, "step": 1, "label": "Videos to show", "default": 8 },
+    { "type": "collection", "id": "collection", "label": "Limit to collection (optional)", "info": "Leave empty to use all products." },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Watch & Shop" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "See It in Motion" },
+    { "type": "textarea", "id": "subtext", "label": "Subtext" },
+    { "type": "text", "id": "anchor", "label": "Section anchor id", "default": "videos" }
+  ],
+  "presets": [{ "name": "Product videos" }]
+}
+{% endschema %}

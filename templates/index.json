@@ -95,6 +95,17 @@
         "anchor": "capsule"
       }
     },
+    "product-videos": {
+      "type": "product-videos",
+      "settings": {
+        "videos_count": 8,
+        "collection": "",
+        "eyebrow": "Watch & Shop",
+        "heading": "See It in Motion",
+        "subtext": "",
+        "anchor": "videos"
+      }
+    },
     "brand-story": {
       "type": "brand-story",
       "settings": {
@@ -113,6 +124,7 @@
     "trust-bar",
     "fall-issue",
     "featured-products",
+    "product-videos",
     "brand-story"
   ]
 }
