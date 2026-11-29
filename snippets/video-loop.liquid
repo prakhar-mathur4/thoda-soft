@@ -1,0 +1,47 @@
+{%- comment -%}
+  A silent looping <video> for decorative previews (floating bubble, homepage
+  video row). Prefers the light 480p MP4 and never preloads; global.js
+  starts and stops playback. Renders nothing when the video has no MP4 source,
+  so callers can capture the output and test it for blank.
+
+  Usage: {% render 'video-loop', video: video, attr: 'data-inview-video', class: '…', poster_width: 480 %}
+  `video` is a Shopify-hosted video (a file metafield or a `video` setting).
+{%- endcomment -%}
+{%- liquid
+  assign loop_url = ''
+  assign loop_w = 0
+  for s in video.sources
+    unless s.mime_type == 'video/mp4'
+      continue
+    endunless
+    if loop_url == '' or s.width < loop_w
+      assign loop_url = s.url
+      assign loop_w = s.width
+    endif
+  endfor
+  assign poster_w = poster_width | default: 480
+
+  comment
+    Liquid only exposes the 1080p MP4 (7.2 Mbps), which is far too heavy for a
+    thumbnail-sized loop. Shopify also encodes a 480p file under the same name,
+    so offer that first; the 1080p <source> stays as the fallback if the
+    naming ever changes and the 480p URL stops resolving.
+  endcomment
+  assign light_url = loop_url | replace: 'HD-1080p-7.2Mbps', 'SD-480p-1.5Mbps'
+-%}
+{%- if loop_url != '' -%}
+  <video
+    {{ attr }}
+    muted
+    loop
+    playsinline
+    preload="none"
+    tabindex="-1"
+    aria-hidden="true"
+    {% if video.preview_image %}poster="{{ video.preview_image | image_url: width: poster_w }}"{% endif %}
+    class="{{ class }}"
+  >
+    {% if light_url != loop_url %}<source src="{{ light_url }}" type="video/mp4">{% endif %}
+    <source src="{{ loop_url }}" type="video/mp4">
+  </video>
+{%- endif -%}

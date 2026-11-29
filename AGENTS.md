@@ -149,6 +149,12 @@ on the product page, tap for the full player. The video comes from the
 channels. The Product section has an on/off checkbox and an optional fallback
 video. `body.has-sticky-atc` lifts the bubble above the sticky buy bar.
 
+`sections/product-videos.liquid` (homepage) lists every product that has that
+same metafield as a row of muted clips linking to the product; it renders
+nothing on the storefront while no product has one. Both use
+`snippets/video-loop.liquid`, and clips marked `data-inview-video` only play
+(and download) while on screen.
+
 ## Product tags the theme reads
 
 - `badge-<text>` — pill badge on the product card image (`badge-bestseller` →
