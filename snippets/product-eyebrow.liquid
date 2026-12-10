@@ -1,0 +1,22 @@
+{%- comment -%}
+  The small line above a product's title: the name of the collection it
+  belongs to ("The Fall Issue", "The Debut Capsule"), so it stays right as
+  new collections launch. Outputs plain text.
+
+  Utility collections (the automated `hero` one, the `5` discount group, the
+  built-in `all` / `frontpage`) are skipped; add a handle to `skip` when a new
+  one of those is created. A product in no other collection gets `fallback`.
+
+  Usage: {% render 'product-eyebrow', product: product, fallback: section.settings.eyebrow %}
+{%- endcomment -%}
+{%- liquid
+  assign skip = 'all,frontpage,hero,5' | split: ','
+  assign eyebrow = fallback
+  for c in product.collections
+    unless skip contains c.handle
+      assign eyebrow = c.title
+      break
+    endunless
+  endfor
+  echo eyebrow | escape
+-%}
