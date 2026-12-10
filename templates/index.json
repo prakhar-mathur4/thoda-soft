@@ -67,7 +67,7 @@
       "type": "featured-products",
       "settings": {
         "tag": "fall-issue",
-        "products_count": 3,
+        "products_count": 5,
         "collection": "the-fall-issue",
         "desktop_layout": "carousel",
         "spacing_top": "normal",
