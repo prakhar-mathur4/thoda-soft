@@ -15,15 +15,27 @@
       <link rel="apple-touch-icon" href="{{ 'favicon.png' | asset_url }}">
     {%- endif -%}
 
+    {%- comment -%}
+      /collections/all is Shopify's built-in catalogue page: it has no admin
+      record, so its title ("Products") and description can't be set there.
+    {%- endcomment -%}
+    {%- liquid
+      assign seo_title = page_title
+      assign seo_description = page_description
+      if template.name == 'collection' and collection.handle == 'all'
+        assign seo_title = 'Women&#39;s Clothing: Co-ord Sets, Dresses &amp; Jackets'
+        assign seo_description = 'Shop all Thoda Soft styles: co-ord sets, dresses, shirts, tops and jackets for women in breathable fabrics, sizes XS to 3XL. Free shipping across India.'
+      endif
+    -%}
     <title>
-      {{ page_title }}
+      {{ seo_title }}
       {%- if current_tags %} &ndash; {{ 'general.meta.tags' | t: tags: current_tags | join: ', ' }}{% endif -%}
       {%- if current_page != 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- unless seo_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
 
-    {%- if page_description -%}
-      <meta name="description" content="{{ page_description | escape }}">
+    {%- if seo_description != blank -%}
+      <meta name="description" content="{{ seo_description | escape }}">
     {%- endif -%}
 
     {%- render 'meta-tags' -%}
